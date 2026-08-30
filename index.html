@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการงานทีม - To Do List</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      padding: 24px 0;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    header h1 { font-size: 1.8rem; font-weight: 700; }
+    header p { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+
+    .add-form {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+    }
+
+    .add-form h2 { font-size: 1.1rem; margin-bottom: 16px; color: #333; }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-group { flex: 1; display: flex; flex-direction: column; }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-group textarea { resize: vertical; min-height: 60px; }
+
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(102,126,234,0.4); }
+
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+
+    .btn-edit { background: #3b82f6; color: #fff; }
+    .btn-edit:hover { background: #2563eb; }
+
+    .btn-cancel { background: #e2e8f0; color: #555; }
+    .btn-cancel:hover { background: #cbd5e1; }
+
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .stat-card .number { font-size: 2rem; font-weight: 700; color: #667eea; }
+    .stat-card .label { font-size: 0.75rem; color: #888; margin-top: 2px; }
+    .stat-card.done .number { color: #22c55e; }
+    .stat-card.pending .number { color: #f59e0b; }
+
+    .task-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .task-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: transform 0.15s, box-shadow 0.15s;
+      border-left: 5px solid #667eea;
+    }
+
+    .task-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+
+    .task-card.completed { border-left-color: #22c55e; opacity: 0.75; }
+    .task-card.completed .task-title { text-decoration: line-through; color: #999; }
+
+    .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+    .task-title { font-size: 1.05rem; font-weight: 600; }
+    .task-desc { font-size: 0.85rem; color: #666; margin-top: 6px; line-height: 1.5; }
+    .task-meta { display: flex; gap: 8px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-priority-high { background: #fee2e2; color: #dc2626; }
+    .badge-priority-medium { background: #fef3c7; color: #d97706; }
+    .badge-priority-low { background: #dbeafe; color: #2563eb; }
+    .badge-assignee { background: #f0e6ff; color: #7c3aed; }
+
+    .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #aaa;
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 1rem; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      background: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      font-weight: 500;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      color: #fff;
+      border-color: #667eea;
+    }
+
+    .filter-btn:hover:not(.active) { border-color: #667eea; color: #667eea; }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+
+    .search-box:focus { outline: none; border-color: #667eea; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    .modal h2 { margin-bottom: 18px; font-size: 1.2rem; }
+
+    .checkbox-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .checkbox-wrap input[type="checkbox"] { width: 18px; height: 18px; accent-color: #667eea; cursor: pointer; }
+
+    @media (max-width: 600px) {
+      .form-row { flex-direction: column; }
+      .stats { flex-direction: column; }
+      .task-header { flex-direction: column; }
+      .task-actions { align-self: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📋 จัดการงานทีม</h1>
+  <p>To Do List สำหรับทีมงาน</p>
+</header>
+
+<div class="container">
+  <div class="stats" id="stats"></div>
+
+  <div class="add-form" id="addForm">
+    <h2>➕ เพิ่มงานใหม่</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่องาน *</label>
+        <input type="text" id="taskTitle" placeholder="กรอกชื่องาน...">
+      </div>
+      <div class="form-group" style="max-width: 180px;">
+        <label>กำหนดส่ง</label>
+        <input type="date" id="taskDue">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>รายละเอียด</label>
+        <textarea id="taskDesc" placeholder="อธิบายรายละเอียดงาน..."></textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ความสำคัญ</label>
+        <select id="taskPriority">
+          <option value="low">ต่ำ</option>
+          <option value="medium" selected>กลาง</option>
+          <option value="high">สูง</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>มอบหมายให้</label>
+        <input type="text" id="taskAssignee" placeholder="ชื่อผู้รับผิดชอบ...">
+      </div>
+    </div>
+    <div style="margin-top: 12px; display: flex; gap: 10px;">
+      <button class="btn btn-primary" onclick="addTask()">เพิ่มงาน</button>
+    </div>
+  </div>
+
+  <input type="text" class="search-box" id="searchBox" placeholder="🔍 ค้นหางาน..." oninput="renderTasks()">
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">ทั้งหมด</button>
+    <button class="filter-btn" onclick="setFilter('pending', this)">รอดำเนินการ</button>
+    <button class="filter-btn" onclick="setFilter('completed', this)">เสร็จแล้ว</button>
+    <button class="filter-btn" onclick="setFilter('high', this)">ความสำคัญสูง</button>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2>✏️ แก้ไขงาน</h2>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่องาน *</label>
+        <input type="text" id="editTitle">
+      </div>
+      <div class="form-group" style="max-width: 180px;">
+        <label>กำหนดส่ง</label>
+        <input type="date" id="editDue">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>รายละเอียด</label>
+        <textarea id="editDesc"></textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ความสำคัญ</label>
+        <select id="editPriority">
+          <option value="low">ต่ำ</option>
+          <option value="medium">กลาง</option>
+          <option value="high">สูง</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>มอบหมายให้</label>
+        <input type="text" id="editAssignee">
+      </div>
+    </div>
+    <div style="margin-top: 16px; display: flex; gap: 10px;">
+      <button class="btn btn-primary" onclick="saveEdit()">บันทึก</button>
+      <button class="btn btn-cancel" onclick="closeModal()">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('teamTasks')) || [];
+  let currentFilter = 'all';
+
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function saveTasks() {
+    localStorage.setItem('teamTasks', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const title = document.getElementById('taskTitle').value.trim();
+    const desc = document.getElementById('taskDesc').value.trim();
+    const due = document.getElementById('taskDue').value;
+    const priority = document.getElementById('taskPriority').value;
+    const assignee = document.getElementById('taskAssignee').value.trim();
+
+    if (!title) {
+      alert('กรุณากรอกชื่องาน');
+      document.getElementById('taskTitle').focus();
+      return;
+    }
+
+    tasks.unshift({
+      id: generateId(),
+      title,
+      desc,
+      due,
+      priority,
+      assignee,
+      completed: false,
+      createdAt: new Date().toISOString()
+    });
+
+    saveTasks();
+    renderTasks();
+
+    document.getElementById('taskTitle').value = '';
+    document.getElementById('taskDesc').value = '';
+    document.getElementById('taskDue').value = '';
+    document.getElementById('taskPriority').value = 'medium';
+    document.getElementById('taskAssignee').value = '';
+  }
+
+  function toggleComplete(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      task.completed = !task.completed;
+      saveTasks();
+      renderTasks();
+    }
+  }
+
+  function deleteTask(id) {
+    if (confirm('ต้องการลบงานนี้ใช่หรือไม่?')) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+  }
+
+  function openEdit(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    document.getElementById('editId').value = task.id;
+    document.getElementById('editTitle').value = task.title;
+    document.getElementById('editDesc').value = task.desc || '';
+    document.getElementById('editDue').value = task.due || '';
+    document.getElementById('editPriority').value = task.priority;
+    document.getElementById('editAssignee').value = task.assignee || '';
+    document.getElementById('editModal').classList.add('active');
+  }
+
+  function saveEdit() {
+    const id = document.getElementById('editId').value;
+    const title = document.getElementById('editTitle').value.trim();
+    const desc = document.getElementById('editDesc').value.trim();
+    const due = document.getElementById('editDue').value;
+    const priority = document.getElementById('editPriority').value;
+    const assignee = document.getElementById('editAssignee').value.trim();
+
+    if (!title) {
+      alert('กรุณากรอกชื่องาน');
+      return;
+    }
+
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      task.title = title;
+      task.desc = desc;
+      task.due = due;
+      task.priority = priority;
+      task.assignee = assignee;
+      saveTasks();
+      renderTasks();
+      closeModal();
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('active');
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTasks();
+  }
+
+  function getPriorityLabel(p) {
+    return { high: 'สูง', medium: 'กลาง', low: 'ต่ำ' }[p] || p;
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function isOverdue(dateStr) {
+    if (!dateStr) return false;
+    const today = new Date().toISOString().slice(0, 10);
+    return dateStr < today;
+  }
+
+  function renderStats() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.completed).length;
+    const pending = total - done;
+    document.getElementById('stats').innerHTML = `
+      <div class="stat-card"><div class="number">${total}</div><div class="label">งานทั้งหมด</div></div>
+      <div class="stat-card pending"><div class="number">${pending}</div><div class="label">รอดำเนินการ</div></div>
+      <div class="stat-card done"><div class="number">${done}</div><div class="label">เสร็จแล้ว</div></div>
+    `;
+  }
+
+  function renderTasks() {
+    const search = document.getElementById('searchBox').value.toLowerCase();
+    let filtered = tasks.filter(t => {
+      const matchSearch = !search || t.title.toLowerCase().includes(search) || (t.desc || '').toLowerCase().includes(search) || (t.assignee || '').toLowerCase().includes(search);
+      let matchFilter = true;
+      if (currentFilter === 'pending') matchFilter = !t.completed;
+      else if (currentFilter === 'completed') matchFilter = t.completed;
+      else if (currentFilter === 'high') matchFilter = t.priority === 'high';
+      return matchSearch && matchFilter;
+    });
+
+    renderStats();
+
+    if (filtered.length === 0) {
+      document.getElementById('taskList').innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📝</div>
+          <p>${search ? 'ไม่พบงานที่ค้นหา' : 'ยังไม่มีงานในลิสต์ เพิ่มงานใหม่ได้เลย!'}</p>
+        </div>`;
+      return;
+    }
+
+    document.getElementById('taskList').innerHTML = filtered.map(t => `
+      <div class="task-card ${t.completed ? 'completed' : ''}">
+        <div class="task-header">
+          <div style="flex:1;">
+            <label class="checkbox-wrap" style="margin-bottom:4px;">
+              <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleComplete('${t.id}')">
+              <span class="task-title">${escapeHtml(t.title)}</span>
+            </label>
+            ${t.desc ? `<div class="task-desc">${escapeHtml(t.desc)}</div>` : ''}
+            <div class="task-meta">
+              <span class="badge badge-priority-${t.priority}">สำคัญ${getPriorityLabel(t.priority)}</span>
+              ${t.assignee ? `<span class="badge badge-assignee">👤 ${escapeHtml(t.assignee)}</span>` : ''}
+              ${t.due ? `<span style="font-size:0.75rem;color:${isOverdue(t.due) && !t.completed ? '#dc2626' : '#888'};">
+                📅 ${formatDate(t.due)}${isOverdue(t.due) && !t.completed ? ' (เกินกำหนด)' : ''}
+              </span>` : ''}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn btn-edit btn-sm" onclick="openEdit('${t.id}')">แก้ไข</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">ลบ</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  renderTasks();
+</script>
+
+</body>
+</html>
